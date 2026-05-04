@@ -145,6 +145,39 @@ dt,
   align-items: stretch;
 }
 
+.primary-tabs {
+  display: inline-flex;
+  gap: 4px;
+  margin: 0 0 18px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(87, 41, 25, 0.08);
+  border: 1px solid var(--line);
+  width: fit-content;
+}
+
+.primary-tab {
+  background: transparent;
+  color: var(--text-muted);
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+}
+
+.primary-tab:hover {
+  color: var(--text-strong);
+  background: rgba(255, 255, 255, 0.6);
+  transform: none;
+}
+
+.primary-tab.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: white;
+  box-shadow: var(--shadow-soft);
+}
+
 .panel {
   border-radius: 28px;
   padding: 24px;

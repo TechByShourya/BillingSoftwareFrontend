@@ -9,6 +9,7 @@ import {
   saveToken,
   searchBills,
 } from './api/billingApi'
+import ApiTester from './components/ApiTester'
 import './App.css'
 
 function currency(amount) {
@@ -34,7 +35,7 @@ const quickPrompts = [
   'Prepare an invoice for spare parts and labour amount 9125',
 ]
 
-function LoginScreen({ onLoginSuccess }) {
+function LoginScreen({ onLoginSuccess, onOpenTester }) {
   const [email, setEmail] = useState('owner@billingsoftware.com')
   const [password, setPassword] = useState('ChangeMe123!')
   const [submitting, setSubmitting] = useState(false)
@@ -99,13 +100,18 @@ function LoginScreen({ onLoginSuccess }) {
             <span>Password: ChangeMe123!</span>
             <span>Update these in backend `application.properties` before production use.</span>
           </div>
+
+          <button type="button" className="secondary-button" onClick={onOpenTester}>
+            Open API Tester (no login required)
+          </button>
         </form>
       </section>
     </div>
   )
 }
 
-function Dashboard({ user, onLogout }) {
+function Dashboard({ user, onLogout, initialTab = 'workspace' }) {
+  const [activeTab, setActiveTab] = useState(initialTab)
   const [prompt, setPrompt] = useState(
     'Create a bill for Aarav Sharma for AC servicing worth 4800',
   )
@@ -257,6 +263,27 @@ function Dashboard({ user, onLogout }) {
         </div>
       </header>
 
+      <nav className="primary-tabs">
+        <button
+          type="button"
+          className={`primary-tab ${activeTab === 'workspace' ? 'active' : ''}`}
+          onClick={() => setActiveTab('workspace')}
+        >
+          Workspace
+        </button>
+        <button
+          type="button"
+          className={`primary-tab ${activeTab === 'api' ? 'active' : ''}`}
+          onClick={() => setActiveTab('api')}
+        >
+          API Tester
+        </button>
+      </nav>
+
+      {activeTab === 'api' ? <ApiTester /> : null}
+
+      {activeTab === 'workspace' ? (
+        <>
       <main className="layout">
         <section className="panel hero-panel">
           <div className="hero-copy">
@@ -393,9 +420,35 @@ function Dashboard({ user, onLogout }) {
             <li>JWT token issued by the backend after credential verification</li>
             <li>Bearer token attached to protected billing API requests</li>
             <li>Automatic rejection of invalid or expired tokens on the server</li>
+            <li>Built-in API Tester tab for hitting every endpoint</li>
           </ul>
         </article>
       </section>
+        </>
+      ) : null}
+    </div>
+  )
+}
+
+function StandaloneApiTester({ onBack }) {
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <div>
+          <p className="eyebrow">Public API Tester</p>
+          <h1>Hit any endpoint without logging in.</h1>
+          <p className="muted topbar-copy">
+            Use the Auth &gt; Login request to get a JWT - it is captured automatically and
+            attached to subsequent requests.
+          </p>
+        </div>
+        <div className="topbar-actions">
+          <button type="button" className="secondary-button" onClick={onBack}>
+            Back to login
+          </button>
+        </div>
+      </header>
+      <ApiTester />
     </div>
   )
 }
@@ -403,6 +456,7 @@ function Dashboard({ user, onLogout }) {
 function App() {
   const [user, setUser] = useState(null)
   const [checkingSession, setCheckingSession] = useState(true)
+  const [showTesterAnonymously, setShowTesterAnonymously] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -448,7 +502,15 @@ function App() {
   }
 
   if (!user) {
-    return <LoginScreen onLoginSuccess={setUser} />
+    if (showTesterAnonymously) {
+      return <StandaloneApiTester onBack={() => setShowTesterAnonymously(false)} />
+    }
+    return (
+      <LoginScreen
+        onLoginSuccess={setUser}
+        onOpenTester={() => setShowTesterAnonymously(true)}
+      />
+    )
   }
 
   return <Dashboard user={user} onLogout={() => setUser(null)} />
